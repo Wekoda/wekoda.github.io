@@ -47,8 +47,14 @@ charts = {
     'pbi-games': 'dashboard_games.png',
     'pbi-vendas': 'dashboard_vendas.png',
 }
+charts_extra = {'eda': '/home/user/charts2/ex-ciencia-de-dados-2__01.png'}
 for k, f in charts.items():
     save(f'{CH}/{f}', f'graficos/{k}.webp', 1100)
+for k, f in charts_extra.items():
+    save(f, f'graficos/{k}.webp', 1100)
+# print deste próprio site (gerado com Playwright)
+if os.path.exists(f'{SH}/h-0.png'):
+    save(f'{SH}/h-0.png', 'projetos/portfolio.webp', 1440)
 
 # Badges e certificados
 save(f'{RF}/badge-databricks-aibi-hd.png', 'badges/databricks-aibi.webp', 640)

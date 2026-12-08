@@ -12,7 +12,7 @@ from data import (CERTS, FERRAMENTAS, FRENTES, IDIOMAS, NUMEROS, PROJETOS,  # no
                   SITE, TIPOS, TRAJETORIA, UI)
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-VERSAO = "1"
+VERSAO = "2"
 
 
 def esc(s):
@@ -52,6 +52,7 @@ ICON = {
     "whatsapp": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.24.68-1.4 1.3-1.94 1.36-.5.06-1.13.09-1.82-.11a16.6 16.6 0 0 1-1.65-.61 12.9 12.9 0 0 1-4.94-4.37c-.61-.81-1.3-2.05-1.3-3.4 0-1.35.7-2 .95-2.28.25-.27.55-.34.73-.34h.52c.17 0 .4-.06.62.47.24.56.8 1.93.87 2.07.07.14.12.3.02.48-.09.18-.14.3-.28.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.21 1.37.27.14.43.12.59-.07.16-.18.68-.8.86-1.07.18-.27.36-.23.61-.14.25.09 1.6.75 1.87.89.27.14.46.2.52.32.07.11.07.66-.17 1.33Z"/></svg>',
     "email": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     "doc": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    "pasta": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2h9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     "check": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 }
 
@@ -127,7 +128,8 @@ def pagina(arquivo, titulo, descricao, corpo, classe=""):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B0D10">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){{try{{var t=localStorage.getItem('pm-tema');if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro';document.documentElement.dataset.tema=t;var l=localStorage.getItem('pm-lang');if(l&&l!=='pt')document.documentElement.dataset.langPending=l;}}catch(e){{}}}})();</script>
 <link rel="stylesheet" href="assets/css/site.css?v={VERSAO}">
 </head>
@@ -193,6 +195,23 @@ def tela(p, classe=""):
 </div>"""
 
 
+def ext(nome):
+    if nome.endswith("/"):
+        return "pasta"
+    return nome.rsplit(".", 1)[-1] if "." in nome else "arq"
+
+
+def arte_proj(p):
+    if p["tipo"] in ("web", "app"):
+        return tela(p)
+    if p.get("arquivos"):
+        repo = p["repo"].rsplit("/", 1)[-1]
+        itens = "".join(f'<li data-ext="{esc(ext(a))}">{esc(a.rstrip("/"))}</li>' for a in p["arquivos"])
+        return (f'<div class="arq"><div class="arq-barra">{ICON["pasta"]}<span>Wekoda / {esc(repo)}</span></div>'
+                f'<ul>{itens}</ul><span class="arq-cursor">$ git clone</span></div>')
+    return f'<div class="grafico"><img src="{p["img"]}" alt="Gráfico do projeto {esc(pt(p["nome"]))}" loading="lazy"></div>'
+
+
 def cartao_proj(p, i):
     nome = t(p["nome"])
     metr = ""
@@ -205,10 +224,7 @@ def cartao_proj(p, i):
     if p.get("repo"):
         links.append(f'<a class="lnk" href="{p["repo"]}" target="_blank" rel="noopener">{ICON["github"]} {u("ver_codigo")}</a>')
     web = p["tipo"] in ("web", "app")
-    if web:
-        arte = tela(p)
-    else:
-        arte = f'<div class="grafico"><img src="{p["img"]}" alt="Gráfico do projeto {esc(pt(p["nome"]))}" loading="lazy"></div>'
+    arte = arte_proj(p)
     return f"""<article class="proj proj-{p['tipo']}{' proj-web' if web else ''}" data-tipo="{p['tipo']}" data-rev style="--d:{(i % 6) * 60}ms">
   <div class="proj-arte">{arte}{metr}</div>
   <div class="proj-info">
@@ -233,6 +249,10 @@ def cab_pagina(kicker, titulo, sub, extra=""):
 # ---------- páginas ----------
 
 def p_inicio():
+    reais = {"num_certs": len(CERTS), "num_proj": len(PROJETOS),
+             "num_web": sum(1 for p in PROJETOS if p["tipo"] in ("web", "app"))}
+    for n in NUMEROS:
+        n["valor"] = reais.get(n["rotulo"], n["valor"])
     nums = "".join(
         f'<div class="num" data-rev style="--d:{i * 80}ms"><strong data-contar="{n["valor"]}">0</strong>{u(n["rotulo"])}</div>'
         for i, n in enumerate(NUMEROS))
@@ -253,7 +273,7 @@ def p_inicio():
     slides = []
     for i, p in enumerate(sel):
         web = p["tipo"] in ("web", "app")
-        arte = tela(p) if web else f'<div class="grafico"><img src="{p["img"]}" alt="Gráfico do projeto {esc(pt(p["nome"]))}" loading="lazy"></div>'
+        arte = arte_proj(p)
         metr = f'<span class="metr"><span class="mono">{esc(p["metrica"][0])}</span><strong>{esc(p["metrica"][1])}</strong></span>' if p.get("metrica") else ""
         href = p.get("link") or p.get("repo")
         slides.append(f"""<a class="slide{' slide-web' if web else ''}" href="{href}" target="_blank" rel="noopener">
@@ -389,18 +409,27 @@ def p_formacao():
 
 
 def p_projetos():
-    filtros = f'<button type="button" class="chip" data-filtro="*" aria-pressed="true">{u("todos")} <span class="mono">{len(PROJETOS)}</span></button>' + "".join(
-        f'<button type="button" class="chip" data-filtro="{k}" aria-pressed="false">{t(v)} <span class="mono">{sum(1 for p in PROJETOS if p["tipo"] == k)}</span></button>'
-        for k, v in TIPOS.items())
+    def pasta(k, nome, itens, ativo=False):
+        imgs = [p["img"] for p in itens if p.get("img")][:2]
+        paps = "".join(f'<span class="pasta-pap{" p2" if j else ""}"><img src="{im}" alt="" loading="lazy"></span>' for j, im in enumerate(reversed(imgs)))
+        if not imgs:
+            paps = '<span class="pasta-pap"></span>'
+        return (f'<button type="button" class="pasta" data-filtro="{k}" aria-pressed="{str(ativo).lower()}">'
+                f'<span class="pasta-fig" aria-hidden="true"><span class="pasta-tras"></span>{paps}'
+                f'<span class="pasta-frente"><span class="pasta-n">{len(itens):02d}</span><span class="mono pasta-ext">/{esc(k if k != "*" else "all")}</span></span></span>'
+                f'<span class="pasta-nome">{nome}</span></button>')
+    filtros = pasta("*", u("todos"), PROJETOS, True) + "".join(
+        pasta(k, t(v), [p for p in PROJETOS if p["tipo"] == k]) for k, v in TIPOS.items())
     cards = "".join(cartao_proj(p, i) for i, p in enumerate(PROJETOS))
     corpo = cab_pagina(u("selecionados_k"), "projetos_t", "projetos_sub") + f"""
 <section class="sec sec-pt0">
-  <div class="filtros" role="group" aria-label="Filtrar por tipo" data-filtros="proj">{filtros}</div>
+  <div class="pastas" role="group" aria-label="Pastas de projetos" data-filtros="proj">{filtros}</div>
+  <p class="pasta-cab mono"><strong data-pasta-nome>{u("todos")}</strong><span><span data-pasta-n>{len(PROJETOS)}</span> repos · github.com/Wekoda</span></p>
   <div class="proj-grade" data-grade>{cards}</div>
   <p class="vazio mono" data-vazio hidden>{u("nenhum")}</p>
 </section>"""
     return pagina("projetos.html", "Projetos · Paulo Machado",
-                  "Sites, app e projetos de machine learning e Power BI de Paulo Machado.", corpo, "pg-projetos")
+                  "Todos os projetos públicos de Paulo Machado no GitHub, organizados em pastas: sites, app, machine learning, análise, Power BI, SQL e Python.", corpo, "pg-projetos")
 
 
 def p_trajetoria():

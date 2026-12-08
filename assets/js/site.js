@@ -307,7 +307,7 @@
 
   /* ---------- filtros ---------- */
   $$('[data-filtros]').forEach((grupo) => {
-    const grade = grupo.nextElementSibling;
+    const grade = grupo.parentElement.querySelector('[data-grade]');
     const itens = [...grade.children];
     const chave = grupo.dataset.filtros === 'cert' ? 'inst' : 'tipo';
     const vazio = $('[data-vazio]');
@@ -321,6 +321,8 @@
         if (ok) { vis++; it.classList.remove('vis'); it.style.setProperty('--d', (vis - 1) * 50 + 'ms'); requestAnimationFrame(() => requestAnimationFrame(() => it.classList.add('vis'))); }
       });
       if (vazio) vazio.hidden = vis > 0;
+      const pn = $('[data-pasta-nome]'), pc = $('[data-pasta-n]');
+      if (pn) { const nome = b.querySelector('.pasta-nome'); pn.textContent = nome ? nome.textContent : ''; pc.textContent = vis; }
       $$('.tl-ponto').forEach((p) => p.classList.toggle('apagado', f !== '*' && !p.dataset.inst.split(' ').includes(f)));
     });
   });
