@@ -10,7 +10,7 @@ SITE = {
     "whatsapp": "5512991237529",
     "linkedin": "https://www.linkedin.com/in/paulo-machado-data/",
     "github": "https://github.com/Wekoda",
-    "cv": "CV EBAC Paulo Machado Jr.docx",
+    "cv": "Curriculo Paulo Machado Dados.docx",
     "descricao": "Paulo Machado, analista de dados. Python, SQL, Power BI e Databricks: certificações, projetos de machine learning e sites.",
 }
 
@@ -169,6 +169,7 @@ CERTS = [
         "data": "2025-12",
         "quando": ["nov–dez 2025", "Nov–Dec 2025", "nov–dic 2025"],
         "selo": ["USP", "ICMC"],
+        "img_cert": "assets/img/badges/usp-certificado.webp",
         "destaque": True,
     },
     {
@@ -186,11 +187,12 @@ CERTS = [
     {
         "id": "fiap-cloud",
         "nome": "Cloud Fundamentals, Administration and Solution Architect",
-        "tipo": ["Curso · Google Cloud", "Course · Google Cloud", "Curso · Google Cloud"],
+        "tipo": ["Nano course · 80 h · Google Cloud", "Nano course · 80 h · Google Cloud", "Nano curso · 80 h · Google Cloud"],
         "inst": "FIAP",
-        "data": "2025-11",
-        "quando": ["nov 2025", "Nov 2025", "nov 2025"],
+        "data": "2025-12",
+        "quando": ["dez 2025", "Dec 2025", "dic 2025"],
         "selo": ["FIAP", "GCP"],
+        "img_cert": "assets/img/badges/fiap-certificado.webp",
     },
     {
         "id": "databricks-get-started",
@@ -201,6 +203,36 @@ CERTS = [
         "quando": ["set 2025", "Sep 2025", "sep 2025"],
         "selo": ["DB", "ENG"],
         "img_cert": "assets/img/badges/databricks-get-started.webp",
+    },
+    {
+        "id": "fiap-engsoft",
+        "extra": True,
+        "nome": "Engenharia de Software",
+        "tipo": ["Curso", "Course", "Curso"],
+        "inst": "FIAP",
+        "data": "2026-06",
+        "quando": ["jun 2026", "Jun 2026", "jun 2026"],
+        "selo": ["FIAP", "SW"],
+    },
+    {
+        "id": "tokio-python",
+        "extra": True,
+        "nome": "Python",
+        "tipo": ["Curso · Lisboa, Portugal", "Course · Lisbon, Portugal", "Curso · Lisboa, Portugal"],
+        "inst": "Tokio School",
+        "data": "2023-06",
+        "quando": ["2022 – 2023", "2022 – 2023", "2022 – 2023"],
+        "selo": ["TS", "PY"],
+    },
+    {
+        "id": "ep-ingles",
+        "extra": True,
+        "nome": "English",
+        "tipo": ["Curso de idioma", "Language course", "Curso de idioma"],
+        "inst": "EP Course",
+        "data": "2021-06",
+        "quando": ["2019 – 2021", "2019 – 2021", "2019 – 2021"],
+        "selo": ["EP", "EN"],
     },
 ]
 

@@ -85,7 +85,7 @@ def cabecalho(atual):
       <button type="button" data-lang="en" aria-pressed="false">EN</button>
       <button type="button" data-lang="es" aria-pressed="false">ES</button>
     </div>
-    <button type="button" class="tema" data-tema {ta("aria-label", UI["tema"])}>{ICON["sol"]}{ICON["lua"]}</button>
+    <button type="button" class="tema" data-tema-btn {ta("aria-label", UI["tema"])}>{ICON["sol"]}{ICON["lua"]}</button>
     <button type="button" class="menu-btn" data-menu aria-expanded="false" {ta("aria-label", UI["menu"])}><span></span><span></span></button>
   </div>
 </header>
@@ -361,7 +361,8 @@ def p_inicio():
 
 
 def p_formacao():
-    ordem = sorted(CERTS, key=lambda c: c["data"], reverse=True)
+    # badges e formações principais primeiro; cursos complementares no fim
+    ordem = sorted(CERTS, key=lambda c: (not c.get("extra"), c["data"]), reverse=True)
     insts = []
     for c in ordem:
         k = c["inst"].split(" ")[0]
@@ -377,8 +378,9 @@ def p_formacao():
         meses = (y - 2024) * 12 + (m - 9)
         return round(meses / 28 * 100, 2)
     grupos = {}
-    for c in ordem:
-        grupos.setdefault(c["data"], []).append(c)
+    for c in sorted(CERTS, key=lambda c: c["data"], reverse=True):
+        if c["data"] >= "2024-09":
+            grupos.setdefault(c["data"], []).append(c)
     marcos = ""
     for gi, (data, cs) in enumerate(grupos.items()):
         nomes = []
@@ -500,7 +502,7 @@ def p_404():
     out = pagina("404.html", "404 · Paulo Machado", "Página não encontrada.", corpo, "pg-404")
     # 404 é servida em qualquer caminho: usa endereços absolutos
     for a in ('href="assets/', 'src="assets/', 'href="index.html', 'href="formacao.html', 'href="projetos.html',
-              'href="trajetoria.html', 'href="contato.html', "href=\"CV"):
+              'href="trajetoria.html', 'href="contato.html', "href=\"Curriculo"):
         out = out.replace(a, a[:a.index('"') + 1] + "/" + a[a.index('"') + 1:])
     return out
 

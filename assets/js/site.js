@@ -62,7 +62,7 @@
   const corMeta = $('meta[name="theme-color"]');
   const ajustaMeta = () => corMeta && corMeta.setAttribute('content', root.dataset.tema === 'claro' ? '#f2f1ec' : '#0b0d10');
   ajustaMeta();
-  $$('[data-tema]').forEach((b) => b.addEventListener('click', () => {
+  $$('[data-tema-btn]').forEach((b) => b.addEventListener('click', () => {
     const novo = root.dataset.tema === 'claro' ? 'escuro' : 'claro';
     const trocar = () => { root.dataset.tema = novo; ajustaMeta(); try { localStorage.setItem('pm-tema', novo); } catch (e) {} };
     if (d.startViewTransition && !calmo) d.startViewTransition(trocar); else trocar();
