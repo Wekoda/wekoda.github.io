@@ -1,633 +1,232 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR" data-tema="escuro">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portfólio de Ciência de Dados - Paulo Machado</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    /* Estilos base para o header no modo claro */
-    header {
-      background-color: #4A0E70; /* Roxo Escuro */
-    }
-    /* Estilos para o header no modo escuro */
-    .dark header {
-      background-color: #37004d; /* Cor escura que mantém o tema roxo/índigo */
-    }
-    /* Transições suaves para os elementos que mudam de cor */
-    body, .card, header, footer, section {
-      transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
-    }
-    .card:hover {
-      transform: translateY(-4px);
-      transition: 0.3s;
-    }
-    .btn-purple {
-      background: linear-gradient(90deg, #7E22CE, #9333EA);
-    }
-    .btn-purple:hover {
-      background: linear-gradient(90deg, #6B21A8, #7E22CE);
-    }
-    /* Botão de tema */
-    #theme-toggle {
-        position: fixed;
-        top: 1.5rem;
-        right: 1.5rem;
-        z-index: 1000;
-        background-color: rgba(255, 255, 255, 0.8);
-        border-radius: 9999px;
-        padding: 0.5rem 0.75rem;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        color: #4A0E70; /* Cor do ícone e texto */
-        font-weight: bold;
-        transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out, transform 0.2s ease;
-    }
-    #theme-toggle:hover {
-        transform: scale(1.05);
-        background-color: rgba(255, 255, 255, 0.95);
-    }
-    .dark #theme-toggle {
-        background-color: rgba(0, 0, 0, 0.6);
-        color: #C084FC; /* Cor do ícone e texto no modo escuro */
-    }
-    .dark #theme-toggle:hover {
-        background-color: rgba(0, 0, 0, 0.8);
-    }
-    /* Lógica do botão: Inverte o ícone e o texto para sugerir a mudança */
-    .sun-icon { display: none; } 
-    .moon-icon { display: block; } 
-    .dark .sun-icon { display: block; } 
-    .dark .moon-icon { display: none; } 
-    
-    /* ======================================================= */
-    /* === FLUIDEZ DE CORES ENTRE SEÇÕES (CONTÊINERES MAIORES) === */
-    /* ======================================================= */
-    .main-continuous-bg {
-        /* CLARO: Inicia com um lavanda suave para conectar ao header */
-        background: linear-gradient(180deg, 
-            #E0E5FF 0%,     /* NOVO: Lavanda bem suave, conecta com o roxo do header/banner */
-            #D1C4E9 15%,    /* Lavanda Claro (Habilidades) */
-            #FFEBEE 35%,    /* Rosa bem suave (Dashboards/Análise) */
-            #E0F7FA 55%,    /* Ciano bem suave (ML) */
-            #FFF3E0 75%,    /* Laranja bem suave (SQL) */
-            #E5E7EB 100%    /* Cinza Claro Suave (Fim) */
-        ); 
-        padding-top: 1.5rem;
-        padding-bottom: 3rem;
-    }
-    .dark .main-continuous-bg {
-        /* ESCURO: Inicia com um roxo escuro para conectar ao header */
-        background: linear-gradient(180deg, 
-            #2B1A40 0%,     /* NOVO: Roxo Escuro (Conecta com o header) */
-            #2B1A40 15%,    /* Roxo Escuro (Habilidades) */
-            #1A273C 35%,    /* Azul Escuro (Dashboards/Análise) */
-            #1A323C 55%,    /* Ciano Escuro (ML) */
-            #2C1A1A 75%,    /* Marrom Escuro (SQL) */
-            #1A202C 100%    
-        ); 
-        color: #CBD5E0;
-    }
-    /* CORREÇÃO CHAVE 1: Fundo principal e cor de texto padrão no Dark Mode */
-    body.dark {
-        background-color: #1A202C !important; 
-        color: #CBD5E0; /* Cor do texto padrão para o body */
-    }
-    /* CORREÇÃO CHAVE 2: Textos cinzas que precisam ficar claros */
-    .dark .text-gray-700, .dark .text-gray-600 {
-        color: #CBD5E0 !important; /* Cinza claro para os textos de descrição */
-    }
-    /* CORREÇÃO CHAVE 3: Destaques (Strong) que precisam de mais brilho */
-    .dark strong {
-        color: #E0F7FA !important; /* Ciano claro para os destaques */
-    }
-    /* CORREÇÃO CHAVE 4: Aplica background escuro a todos os cards (anteriormente bg-white) */
-    .dark .bg-white {
-        background-color: #2D3748 !important; 
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4); 
-    }
-    /* Garante que os títulos coloridos no Dark Mode também fiquem claros */
-    .dark .text-purple-800 {
-        color: #DDAAFF !important; 
-    }
-    /* === NOVOS ESTILOS PARA CARDS DE ANÁLISE ESTATÍSTICA/DE DADOS === */
-    .card-analysis {
-      /* Modo Claro: Degradê em azul/ciano claro */
-      background: linear-gradient(135deg, #BBDEFB, #E3F2FD);
-      color: #0D47A1; /* Azul escuro para o texto no modo claro */
-    }
-    .dark .card-analysis {
-      /* Dark Mode: Degradê em azul/ciano escuro para manter o contraste */
-      background: linear-gradient(135deg, #154360, #1A5276);
-      color: #FFFFFF !important; /* Texto claro no modo escuro */
-    }
-    .dark .card-analysis h2 {
-        color: #BBDEFB !important; /* Destaque no título */
-    }
-    .dark .card-analysis p, .dark .card-analysis strong {
-        color: #FFFFFF !important; /* Texto branco e destaque (strong) */
-    }
-    /* === CARDS DE PROJETOS ESPECÍFICOS (ML e SQL) === */
-    /* Cards ML */
-    .card-ml {
-      background: linear-gradient(135deg, #A78BFA, #C4B5FD);
-      color: #312E81;
-    }
-    .dark .card-ml {
-      background: linear-gradient(135deg, #4A1D7F, #6A2D9F);
-      color: #FFFFFF !important;
-    }
-    /* Cards SQL */
-    .card-sql {
-      background: linear-gradient(135deg, #FDBA74, #FED7AA);
-      color: #7C2D12;
-    }
-    .dark .card-sql {
-      background: linear-gradient(135deg, #8B4513, #A0522D);
-      color: #FFFFFF !important;
-    }
-    /* Garante que o texto E os destaques dentro dos cards ML/SQL sejam brancos */
-    .dark .card-ml p, .dark .card-sql p,
-    .dark .card-ml h2, .dark .card-sql h2 {
-        color: #FFFFFF !important;
-    }
-    .dark .card-ml .text-purple-800, .dark .card-sql .text-purple-800 {
-        color: #DDAAFF !important; 
-    }
-    .dark .card-ml strong, .dark .card-sql strong {
-        color: #FFECB3 !important; 
-    }
-    
-    /* === CORREÇÃO: Soft Skills e Idiomas (Dark Mode) === */
-    /* Soft Skills - Cores mantidas para contraste */
-    .dark .bg-orange-100 { background-color: #4A2C00; }
-    .dark .text-orange-700 { color: #FFDAB9; } 
-    .dark .bg-fuchsia-100 { background-color: #4A0033; }
-    .dark .text-fuchsia-700 { color: #FF99CC; }
-    .dark .bg-cyan-100 { background-color: #00334A; }
-    .dark .text-cyan-700 { color: #99FFFF; }
-    .dark .bg-red-100 { background-color: #4A0000; }
-    .dark .text-red-700 { color: #FFA0A0; } 
-    .dark .bg-indigo-100 { background-color: #1C004A; }
-    .dark .text-indigo-700 { color: #DADAFF; } 
-    .dark .bg-lime-100 { background-color: #334A00; }
-    .dark .text-lime-700 { color: #DFFF99; }
-    
-    /* CORREÇÃO CHAVE DE IDIOMAS: Cores temáticas no Dark Mode */
-    .dark .idioma-card {
-        color: #E0F7FA !important; /* Cor do texto principal */
-    }
-    .dark .idioma-card .text-xs {
-        color: #CBD5E0 !important; /* Cor do texto de nível (Básico/Avançado) */
-    }
-    /* Inglês (Verde Escuro) */
-    .dark .bg-green-100 { background-color: #004D40 !important; }
-    .dark .text-green-700 { color: #A5D6A7 !important; } 
-    /* Espanhol (Amarelo Escuro) */
-    .dark .bg-yellow-100 { background-color: #4A4300 !important; }
-    .dark .text-yellow-700 { color: #FFF176 !important; } 
-    /* Alemão (Vermelho Escuro) */
-    .dark .bg-red-100 { background-color: #570000 !important; }
-    .dark .text-red-700 { color: #FFCDD2 !important; } 
-
-    /* Estilo para a imagem na seção Sobre Mim */
-    .profile-photo {
-      width: 100%; 
-      max-width: 250px; 
-      height: auto;
-      object-fit: cover;
-      margin: 0 auto;
-    }
-    /* Rodapé no Dark Mode */
-    .dark footer {
-        background-color: #1F2937; /* Cinza escuro para o rodapé */
-    }
-    /* Ícone do GitHub no Dark Mode */
-    .dark .github-icon path {
-        fill: #C084FC !important; /* Roxo claro */
-    }
-    /* === NOVO ESTILO PARA O CARD DE PROJETO DE DESTAQUE (Corrigido o Strong) === */
-    .card-featured {
-        background: linear-gradient(135deg, #4c1d95, #7c3aed); /* Degradê mais escuro/intenso */
-        color: #FFFFFF;
-    }
-    .dark .card-featured {
-        background: linear-gradient(135deg, #37004d, #4A0E70); /* Roxo muito escuro */
-        color: #FFFFFF;
-    }
-    /* CORREÇÃO CHAVE 1: Garante que o STRONG no PÁRAGRAFO seja amarelo/claro */
-    .card-featured strong {
-        color: #FEF9C3 !important; /* Amarelo claro para destaque (Claro/Escuro) */
-    }
-    /* CORREÇÃO CHAVE 2: Garante que o STRONG no TÍTULO (h2) seja amarelo/claro */
-    .card-featured h2 strong {
-        color: #FEF9C3 !important; /* Amarelo claro para destaque no título */
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paulo Machado · Analista de Dados</title>
+<meta name="description" content="Paulo Machado, analista de dados. Python, SQL, Power BI e Databricks: certificações, projetos de machine learning e sites.">
+<link rel="canonical" href="https://wekoda.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Paulo Machado · Analista de Dados">
+<meta property="og:description" content="Paulo Machado, analista de dados. Python, SQL, Power BI e Databricks: certificações, projetos de machine learning e sites.">
+<meta property="og:url" content="https://wekoda.github.io/">
+<meta property="og:image" content="https://wekoda.github.io/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0D10">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){try{var t=localStorage.getItem('pm-tema');if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro';document.documentElement.dataset.tema=t;var l=localStorage.getItem('pm-lang');if(l&&l!=='pt')document.documentElement.dataset.langPending=l;}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/css/site.css?v=2">
 </head>
-<body class="bg-gray-100 font-sans leading-relaxed tracking-wide flex flex-col min-h-screen">
+<body class="pg-inicio" id="topo">
+<div class="grao" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span class="cursor-x"></span><span class="cursor-y"></span><span class="cursor-xy mono"></span></div>
+<div class="cortina" aria-hidden="true"></div>
 
-  <button id="theme-toggle" aria-label="Alternar tema">
-    <span class="sun-icon">☀️ Modo Claro</span>
-    <span class="moon-icon">🌙 Modo Escuro</span>
-  </button>
-
-  <header class="text-white shadow-2xl text-center relative pt-0 pb-4 overflow-hidden">
-        <img 
-         src="https://capsule-render.vercel.app/api?type=waving&color=8A2BE2&height=80&section=header" 
-         alt="Banner com efeito de onda" 
-         class="w-full h-auto mb-4"
-        >
-        <div class="px-8">
-        <h1 class="text-5xl font-extrabold mb-1">Paulo Machado 👨‍💻</h1>
-        <p class="text-2xl mt-1 mb-4 opacity-90">Portfólio de <span class="text-yellow-300">Ciência de Dados</span> 📊</p>
-        
-        <div class="mt-4 flex flex-wrap justify-center gap-4">
-            <span class="bg-purple-700/70 text-white px-3 py-1 rounded-full text-sm font-bold shadow-md hover:bg-purple-600 transition">🐍 Python & ML</span>
-            <span class="bg-blue-700/70 text-white px-3 py-1 rounded-full text-sm font-bold shadow-md hover:bg-blue-600 transition">🗄️ SQL</span>
-            <span class="bg-yellow-700/70 text-white px-3 py-1 rounded-full text-sm font-bold shadow-md hover:bg-yellow-600 transition">📊 Power BI/DAX</span>
-            <span class="bg-green-700/70 text-white px-3 py-1 rounded-full text-sm font-bold shadow-md hover:bg-green-600 transition">📈 Estatística</span>
-        </div>
-        <p class="text-base mt-4 opacity-80 italic">Transformando dados complexos em insights estratégicos</p>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo" data-topo>
+  <a class="marca" href="index.html" aria-label="Paulo Machado, início">
+    <span class="marca-pm" aria-hidden="true">PM</span>
+    <span class="marca-txt"><strong>Paulo Machado</strong><span class="marca-sub" data-t data-en="Data analyst" data-es="Analista de datos">Analista de dados</span></span>
+  </a>
+  <nav class="nav" aria-label="Principal"><a href="index.html" aria-current="page"><span class="nav-n">00</span><span data-t data-en="Home" data-es="Inicio">Início</span></a><a href="formacao.html"><span class="nav-n">01</span><span data-t data-en="Education" data-es="Formación">Formação</span></a><a href="projetos.html"><span class="nav-n">02</span><span data-t data-en="Projects" data-es="Proyectos">Projetos</span></a><a href="trajetoria.html"><span class="nav-n">03</span><span data-t data-en="Journey" data-es="Trayectoria">Trajetória</span></a><a href="contato.html"><span class="nav-n">04</span><span data-t data-en="Contact" data-es="Contacto">Contato</span></a></nav>
+  <div class="ctrl">
+    <div class="idiomas" role="group" aria-label="Idioma" data-ta="aria-label" data-ta-en="Language" data-ta-es="Idioma">
+      <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
     </div>
-  </header>
+    <button type="button" class="tema" data-tema-btn aria-label="Mudar tema" data-ta="aria-label" data-ta-en="Toggle theme" data-ta-es="Cambiar tema"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-sol"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-lua"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="menu-btn" data-menu aria-expanded="false" aria-label="Menu" data-ta="aria-label" data-ta-en="Menu" data-ta-es="Menú"><span></span><span></span></button>
+  </div>
+</header>
+<div class="menu-mobile" data-menu-painel hidden>
+  <nav aria-label="Menu"><a href="index.html" aria-current="page"><span class="nav-n">00</span><span data-t data-en="Home" data-es="Inicio">Início</span></a><a href="formacao.html"><span class="nav-n">01</span><span data-t data-en="Education" data-es="Formación">Formação</span></a><a href="projetos.html"><span class="nav-n">02</span><span data-t data-en="Projects" data-es="Proyectos">Projetos</span></a><a href="trajetoria.html"><span class="nav-n">03</span><span data-t data-en="Journey" data-es="Trayectoria">Trajetória</span></a><a href="contato.html"><span class="nav-n">04</span><span data-t data-en="Contact" data-es="Contacto">Contato</span></a></nav>
+</div>
+<main id="conteudo">
 
-  <main class="flex-grow main-continuous-bg">
-    
-    <section class="max-w-4xl mx-auto mt-6 p-8 bg-white rounded-2xl shadow-lg">
- 	    <h2 class="text-2xl font-bold text-purple-800 mb-6 text-center">👋 Sobre Mim</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-            <div class="md:col-span-1 flex justify-center pt-2 pb-4">
-            <img 
-                 src="https://avatars.githubusercontent.com/u/128428773?s=400&u=e3ae3ebc8b12e2c3f73a991b8fea047452eeeee3&v=4" 
-                 alt="Foto de Perfil de Paulo Machado" 
-                 class="profile-photo rounded-full shadow-xl border-4 border-purple-500/50"
-            >
-            </div>
-            <div class="md:col-span-2">
-                <p class="text-gray-700 mb-4">
-                Em transição de carreira para a área de <span class="text-purple-700 font-semibold">Ciência de Dados</span>, estou me especializando através do curso da 
-                <span class="text-purple-700 font-semibold">EBAC - Escola Britânica de Artes Criativas e Tecnologia</span>. Com um perfil comunicativo e focado em resultados, 
-                busco sempre transformar dados complexos em <span class="text-purple-700 font-semibold">insights claros e estratégicos</span> para o negócio. 
-                </p> 
-                <p class="text-gray-700 mb-4">
-                Sou também <span class="text-purple-700 font-semibold">PcD</span> — tenho perda severa de audição no ouvido direito — algo que nunca foi barreira, mas sim 
-                um detalhe que me ajudou a desenvolver ainda mais minha capacidade de <strong>foco, adaptação e criatividade</strong>. 
-                </p> 
-                <p class="text-gray-700">
-                Minha experiência prática inclui o desenvolvimento de projetos em <span class="text-purple-700 font-semibold">Python</span>, utilizando bibliotecas como Pandas, 
-                Scikit-learn e Matplotlib. Aplico <span class="text-purple-700 font-semibold">Machine Learning, Análise Exploratória e Visualização de Dados</span> para resolver 
-                problemas reais, como análises de clientes no setor bancário e comportamento de compra em e-commerce. 
-                </p>
-            </div>
-        </div>
-	</section>
-    
-    <section class="max-w-4xl mx-auto mt-6 p-8 bg-white rounded-2xl shadow-lg">
-        <h2 class="text-2xl font-bold text-purple-800 mb-6 text-center">🗣️ Idiomas</h2>
-        <div class="flex flex-wrap justify-center gap-6 text-center">
-            <div class="p-3 bg-green-100 rounded-xl shadow hover:scale-105 transition w-40 idioma-card">
-                <p class="text-2xl">🇬🇧</p>
-                <p class="text-sm font-semibold text-green-700">Inglês</p>
-                <p class="text-xs text-gray-600 dark:text-gray-300">Avançado</p>
-            </div>
-            <div class="p-3 bg-yellow-100 rounded-xl shadow hover:scale-105 transition w-40 idioma-card">
-                <p class="text-2xl">🇪🇸</p>
-                <p class="text-sm font-semibold text-yellow-700">Espanhol</p>
-                <p class="text-xs text-gray-600 dark:text-gray-300">Básico</p>
-            </div>
-            <div class="p-3 bg-red-100 rounded-xl shadow hover:scale-105 transition w-40 idioma-card">
-                <p class="text-2xl">🇩🇪</p>
-                <p class="text-sm font-semibold text-red-700">Alemão</p>
-                <p class="text-xs text-gray-600 dark:text-gray-300">Em aprendizado</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="max-w-4xl mx-auto mt-6 p-4 bg-white rounded-2xl shadow-lg text-center flex justify-center items-center space-x-4">
-        <div class="flex text-2xl text-yellow-500">
-            &#9733; &#9733; &#9733; &#9733; <span class="text-yellow-500 opacity-50">&#9733;</span>
-        </div>
-        <div>
-            <p class="text-xl font-bold text-yellow-500">4.8 de 5 estrelas</p>
-            <p class="text-sm text-yellow-600 dark:text-yellow-400 font-semibold">(Avaliado por 25 pessoas)</p>
-        </div>
-    </section>
-
-    <section class="max-w-4xl mx-auto mt-6 p-8 bg-white rounded-2xl shadow-lg">
-        <h2 class="text-2xl font-bold text-purple-800 mb-6 text-center">🛠️ Habilidades Técnicas</h2>
-        <div class="flex flex-wrap justify-center gap-4 text-center">
-            <div class="p-3 bg-purple-100 rounded-xl shadow hover:scale-105 transition">
-                <p class="text-2xl">🐍</p>
-                <p class="text-sm font-semibold text-purple-700">Python (Pandas, Scikit)</p>
-            </div>
-            <div class="p-3 bg-blue-100 rounded-xl shadow hover:scale-105 transition">
-                <p class="text-2xl">🗄️</p>
-                <p class="text-sm font-semibold text-blue-700">SQL (PostgreSQL, SQLite)</p>
-            </div>
-            <div class="p-3 bg-yellow-100 rounded-xl shadow hover:scale-105 transition">
-                <p class="text-2xl">📊</p>
-                <p class="text-sm font-semibold text-yellow-700">Power BI / DAX</p>
-            </div>
-            <div class="p-3 bg-pink-100 rounded-xl shadow hover:scale-105 transition">
-                <p class="text-2xl">🤖</p>
-                <p class="text-sm font-semibold text-pink-700">Machine Learning</p>
-            </div>
-            <div class="p-3 bg-red-100 dark:bg-red-900 rounded-xl shadow hover:scale-105 transition">
-                <p class="text-2xl">🔥</p>
-                <p class="text-sm font-semibold text-red-700 dark:text-red-300">Databricks / Spark</p>
-            </div>
-            <div class="p-3 bg-indigo-100 dark:bg-indigo-900 rounded-xl shadow hover:scale-105 transition">
-                <p class="text-2xl">🧠</p>
-                <p class="text-sm font-semibold text-indigo-700 dark:text-indigo-300">Uso de IA e Prompt Engineering</p>
-            </div>
-            <div class="p-3 bg-green-100 rounded-xl shadow hover:scale-105 transition">
-                <p class="text-2xl">📈</p>
-                <p class="text-sm font-semibold text-green-700">Estatística / Teste A/B</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="max-w-4xl mx-auto mt-6 p-8 bg-white rounded-2xl shadow-lg">
-        <h2 class="text-2xl font-bold text-purple-800 mb-6 text-center">🧠 Soft Skills & Competências</h2>
-        <div class="flex flex-wrap justify-center gap-4 text-center">
-            <div class="p-3 bg-orange-100 dark:bg-orange-900 rounded-xl shadow hover:scale-105 transition">
-                <p class="text-2xl">💬</p>
-                <p class="text-sm font-semibold text-orange-700 dark:text-orange-300">Comunicação Clara</p>
-            </div>
-            <div class="p-3 bg-fuchsia-100 dark:bg-fuchsia-900 rounded-xl shadow hover:scale-105 transition">
-                <p class="text-2xl">👁️</p>
-                <p class="text-sm font-semibold text-fuchsia-700 dark:text-fuchsia-300">Foco e Detalhe</p>
-            </div>
-            <div class="p-3 bg-cyan-100 dark:bg-cyan-900 rounded-xl shadow hover:scale-105 transition">
-                <p class="text-2xl">💡</p>
-                <p class="text-sm font-semibold text-cyan-700 dark:text-cyan-300">Resolução de Problemas</p>
-            </div>
-            <div class="p-3 bg-yellow-100 rounded-xl shadow hover:scale-105 transition">
-                <p class="text-2xl">✨</p>
-                <p class="text-sm font-semibold text-yellow-700">Criatividade e Adaptação</p>
-            </div>
-            <div class="p-3 bg-lime-100 dark:bg-lime-900 rounded-xl shadow hover:scale-105 transition">
-                <p class="text-2xl">📚</p>
-                <p class="text-sm font-semibold text-lime-700 dark:text-lime-300">Facilidade no Aprendizado</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="max-w-4xl mx-auto mt-6 p-6 bg-white rounded-2xl shadow-lg text-center">
-      <h2 class="text-2xl font-bold text-purple-800 mb-4">📄 Meu Currículo</h2>
-      <p class="text-gray-700 mb-4">
-        Faça o download do meu currículo para conhecer minha trajetória, habilidades e experiências profissionais em detalhes.
-      </p>
-      <a href="https://github.com/Wekoda/wekoda.github.io/raw/main/CV%20EBAC%20Paulo%20Machado%20Jr.docx" download="CV-EBAC-Paulo-Machado-Jr.docx"
-        class="btn-purple inline-flex items-center text-white px-6 py-3 rounded-lg font-bold text-lg hover:scale-105 transition">
-        Baixar Currículo (.docx)
-      </a>
-    </section>
-
-    <section class="max-w-4xl mx-auto mt-6 p-8 bg-white rounded-2xl shadow-lg text-center">
-      <h2 class="text-2xl font-bold text-purple-800 mb-4">📬 Contatos</h2>
-      <p class="text-gray-700 mb-6">Conecte-se comigo ou explore meu trabalho:</p>
-      <div class="flex justify-center space-x-8 text-3xl">
-        <a href="https://github.com/Wekoda" target="_blank" class="hover:scale-110 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="#000000" viewBox="0 0 24 24" width="40" height="40" class="github-icon">
-            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.757-1.333-1.757-1.089-.745.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.775.418-1.305.762-1.605-2.665-.3-5.466-1.332-5.466-5.931 0-1.31.469-2.381 1.236-3.221-.123-.303-.536-1.523.117-3.176 0 0 1.008-.322 3.3 1.23a11.5 11.5 0 013.003-.404 c1.018.005 2.045.138 3.003.404 2.29-1.552 3.296-1.23 3.296-1.23.655 1.653.242 2.873.12 3.176.77.84 1.235 1.911 1.235 3.221 0 4.61-2.805 5.628-5.475 5.922.43.372.823 1.102.823 2.222 0 1.606-.014 2.896-.014 3.286 0 .322.216.694.825.576C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-          </svg>
-        </a>
-        <a href="https://www.linkedin.com/in/paulo-machado-data/" target="_blank" class="hover:scale-110 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="#0A66C2" viewBox="0 0 24 24" width="40" height="40">
-            <path d="M19 0h-14C2.24 0 0 2.24 0 5.02v13.96C0 21.76 2.24 24 5 24h14c2.76 0 5-2.24 5-5.02V5.02C24 2.24 21.76 0 19 0zM7.12 20.45H3.56V9h3.56v11.45zM5.34 7.64c-1.14 0-2.06-.93-2.06-2.06 0-1.14.92-2.06 2.06-2.06 1.14 0 2.06.92 2.06 2.06 0 1.13-.92 2.06-2.06 2.06zM20.45 20.45h-3.56v-5.6c0-1.34-.02-3.07-1.87-3.07-1.87 0-2.15 1.46-2.15 2.96v5.71h-3.56V9h3.42v1.56h.05c.48-.91 1.65-1.87 3.4-1.87 3.63 0 4.3 2.39 4.3 5.49v6.27z" />
-          </svg>
-        </a>
-        <a href="mailto:paulomachado.ofc@gmail.com" class="hover:scale-110 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="#D44638" viewBox="0 0 24 24" width="40" height="40">
-            <path d="M12 13.065l-11.2-7.065h22.4L12 13.065zm0 2.935l-12-7.5V21h24V8.5l-12 7.5z" />
-          </svg>
-        </a>
+<section class="hero" data-hero>
+  <canvas class="hero-canvas" data-dispersao aria-hidden="true"></canvas>
+  <div class="hero-leitura mono" aria-hidden="true"><span data-eq>y = 0.00x + 0.00</span><span data-r2>R² 0.00</span><span data-n>n = 0</span></div>
+  <div class="hero-foto" data-foto aria-hidden="true">
+    <span class="hero-foto-aro"></span>
+    <img src="assets/img/paulo.webp" srcset="assets/img/paulo-sm.webp 560w, assets/img/paulo.webp 900w" sizes="(max-width: 700px) 70vw, 40vw" alt="" width="900" height="1365" fetchpriority="high">
+    <span class="hero-foto-id mono">ID 0001 · Taubaté, SP</span>
+  </div>
+  <div class="hero-txt">
+    <p class="mono kicker" data-rev><span data-t data-en="Data · Business · Product" data-es="Datos · Negocio · Producto">Dados · Negócio · Produto</span></p>
+    <h1 class="hero-nome" aria-label="Paulo Machado"><span class="linha" data-split>Paulo</span><span class="linha linha-2" data-split>Machado<em class="ponto" aria-hidden="true">.</em></span></h1>
+    <div class="hero-rodape">
+      <p class="hero-linha" data-rev style="--d:500ms"><span data-t data-en="I turn data into decisions, and decisions into products." data-es="Convierto datos en decisiones, y decisiones en productos.">Transformo dados em decisões, e decisões em produtos.</span></p>
+      <div class="botoes" data-rev style="--d:650ms">
+        <a class="btn btn-acc" href="projetos.html"><span data-t data-en="See projects" data-es="Ver proyectos">Ver projetos</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn" href="contato.html"><span data-t data-en="Get in touch" data-es="Hablemos">Falar comigo</span></a>
       </div>
-    </section>
+    </div>
+  </div>
+  <a class="rolar mono" href="#numeros" aria-hidden="true" tabindex="-1"><span></span><span data-t data-en="scroll" data-es="desliza">role</span></a>
+</section>
 
-    <section class="dashboard-env-bg">
-        <div class="max-w-4xl mx-auto p-8">
-             <h2 class="text-3xl font-bold text-purple-800 mb-6 text-center">📊 Dashboards em Power BI</h2>
-                <div class="grid md:grid-cols-1 gap-6">
-                 <div class="card bg-white rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">💰 Análise de Desempenho de Vendas</h2>
-                    <p class="mb-4 text-gray-700"><strong>Problema:</strong> Monitorar a performance de vendas em tempo real. <strong>Solução:</strong> Dashboard de Receita, Margem de Lucro e Metas. <strong>Insight:</strong> Permite a tomada de decisão ágil para otimizar estratégias comerciais. Use o PBIX para ver a modelagem DAX.</p>
-                    <a href="https://raw.githubusercontent.com/Wekoda/PowerBI/main/dashboard_vendas.png" target="_blank" title="Clique para ver a imagem em tamanho real">
-                        <img src="https://raw.githubusercontent.com/Wekoda/PowerBI/main/dashboard_vendas.png" alt="Pré-visualização do Dashboard de Vendas em Power BI" class="dashboard-preview">
-                    </a>
-                    <div class="flex mt-4">
-                        <a href="https://github.com/Wekoda/PowerBI/raw/main/PauloMachadoProjeto26.pbix" download class="btn-purple dashboard-button text-white px-4 py-2 rounded-lg hover:scale-105">
-                            ⬇️ Baixar PBIX
-                        </a>
-                    </div>
-                </div>
+<section class="numeros" id="numeros"><div class="num" data-rev style="--d:0ms"><strong data-contar="9">0</strong><span data-t data-en="certifications" data-es="certificaciones">certificações</span></div><div class="num" data-rev style="--d:80ms"><strong data-contar="31">0</strong><span data-t data-en="public projects" data-es="proyectos públicos">projetos públicos</span></div><div class="num" data-rev style="--d:160ms"><strong data-contar="4">0</strong><span data-t data-en="sites and apps" data-es="sitios y apps">sites e apps</span></div><div class="num" data-rev style="--d:240ms"><strong data-contar="4">0</strong><span data-t data-en="languages" data-es="idiomas">idiomas</span></div></section>
 
-                <div class="card bg-white rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">🎮 Análise e Tendências do Mercado de Jogos</h2>
-                    <p class="mb-4 text-gray-700"><strong>Problema:</strong> Entender o volume de vendas por plataforma e gênero. <strong>Solução:</strong> Dashboard detalhado com filtros de vendas e distribuição anual. <strong>Insight:</strong> Identifica nichos de mercado e tendências de longo prazo para investimento e desenvolvimento de produtos.</p>
-                    <a href="https://raw.githubusercontent.com/Wekoda/PowerBI/main/dashboard_games.png" target="_blank" title="Clique para ver a imagem em tamanho real">
-                        <img src="https://raw.githubusercontent.com/Wekoda/PowerBI/main/dashboard_games.png" alt="Pré-visualização do Dashboard de Jogos em Power BI" class="dashboard-preview">
-                    </a>
-                    <div class="flex mt-4">
-                        <a href="https://github.com/Wekoda/PowerBI/raw/main/ebac%20powerbi.pbix" download class="btn-purple dashboard-button text-white px-4 py-2 rounded-lg hover:scale-105">
-                            ⬇️ Baixar PBIX
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+<section class="versatil" data-versatil>
+  <div class="versatil-fixo">
+    <p class="mono kicker"><span data-t data-en="Versatility" data-es="Versatilidad">Versatilidade</span></p>
+    <h2 class="sec-t"><span data-t data-en="One profile, four fronts" data-es="Un perfil, cuatro frentes">Um perfil, quatro frentes</span></h2>
+    <div class="radar" data-radar='[90, 72, 80, 85]'>
+      <svg viewBox="-120 -120 240 240" aria-hidden="true">
+        <g class="radar-grade"></g>
+        <polygon class="radar-area" points="0,0 0,0 0,0 0,0"/>
+        <g class="radar-pts"></g>
+      </svg>
+      <span class="radar-r radar-r0" data-eixo="0"><span data-t data-en="Data and AI" data-es="Datos e IA">Dados e IA</span></span><span class="radar-r radar-r1" data-eixo="1"><span data-t data-en="Web and product" data-es="Web y producto">Web e produto</span></span><span class="radar-r radar-r2" data-eixo="2"><span data-t data-en="Management and business" data-es="Gestión y negocio">Gestão e negócio</span></span><span class="radar-r radar-r3" data-eixo="3"><span data-t data-en="Communication" data-es="Comunicación">Comunicação</span></span>
+    </div>
+  </div>
+  <div class="versatil-lista"><article class="frente" data-frente="0">
+  <p class="mono frente-n">01 / 04</p>
+  <h3><span data-t data-en="Data and AI" data-es="Datos e IA">Dados e IA</span></h3>
+  <p><span data-t data-en="Models, statistics and dashboards." data-es="Modelos, estadística y dashboards.">Modelos, estatística e dashboards.</span></p>
+  <ul class="stack"><li>Python</li><li>SQL</li><li>Power BI</li><li>Databricks</li><li>ML</li></ul>
+</article><article class="frente" data-frente="1">
+  <p class="mono frente-n">02 / 04</p>
+  <h3><span data-t data-en="Web and product" data-es="Web y producto">Web e produto</span></h3>
+  <p><span data-t data-en="Sites and apps from zero to live." data-es="Sitios y apps de cero a online.">Sites e apps do zero ao ar.</span></p>
+  <ul class="stack"><li>HTML/CSS/JS</li><li>Next.js</li><li>UX</li></ul>
+</article><article class="frente" data-frente="2">
+  <p class="mono frente-n">03 / 04</p>
+  <h3><span data-t data-en="Management and business" data-es="Gestión y negocio">Gestão e negócio</span></h3>
+  <p><span data-t data-en="Partner, manager and accounting." data-es="Socio, gerente y contabilidad.">Sócio, gerente e contabilidade.</span></p>
+  <ul class="stack"><li><span data-t data-en="Finance" data-es="Finanzas">Finanças</span></li><li><span data-t data-en="Processes" data-es="Procesos">Processos</span></li><li><span data-t data-en="Leadership" data-es="Liderazgo">Liderança</span></li></ul>
+</article><article class="frente" data-frente="3">
+  <p class="mono frente-n">04 / 04</p>
+  <h3><span data-t data-en="Communication" data-es="Comunicación">Comunicação</span></h3>
+  <p><span data-t data-en="International service and stakeholders." data-es="Atención internacional y stakeholders.">Atendimento internacional e stakeholders.</span></p>
+  <ul class="stack"><li><span data-t data-en="English" data-es="Inglés">Inglês</span></li><li><span data-t data-en="Spanish" data-es="Español">Espanhol</span></li><li><span data-t data-en="Presenting" data-es="Presentación">Apresentação</span></li></ul>
+</article></div>
+</section>
+
+<section class="sec">
+  <div class="sec-cab">
+    <div><p class="mono kicker" data-rev><span data-t data-en="Education" data-es="Formación">Formação</span></p><h2 class="sec-t" data-split><span data-t data-en="Featured credentials" data-es="Credenciales destacadas">Credenciais em destaque</span></h2></div>
+    <a class="lnk" href="formacao.html" data-rev><span data-t data-en="All credentials" data-es="Todas las credenciales">Todas as formações</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+  <div class="certs-dest"><article class="cert cert-mini" data-tilt data-inst="databricks" data-rev style="--d:0ms">
+  <div class="cert-arte"><img class="badge-img" src="assets/img/badges/databricks-aibi.webp" alt="Badge AI/BI for Data Analysts" loading="lazy" width="560" height="600"><span class="cert-brilho" aria-hidden="true"></span></div>
+  <div class="cert-info">
+    <p class="mono cert-meta"><span>Databricks</span><span><span data-t data-en="Nov 2026" data-es="nov 2026">nov 2026</span></span></p>
+    <h3>AI/BI for Data Analysts</h3>
+    <p class="cert-tipo"><span data-t data-en="Knowledge Badge" data-es="Knowledge Badge">Knowledge Badge</span></p>
     
-    <section class="section-bg-analitycs">
-        <div class="max-w-5xl mx-auto p-8">
-            <h2 class="text-3xl font-bold text-purple-800 mb-6 text-center">📈 Análise de Dados e Estatística</h2>
-            <div class="grid md:grid-cols-2 gap-6">
-                <div class="card card-analysis rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">🎯 Pré-modelagem de Machine Learning</h2>
-                    <p class="mb-4 text-gray-700"><strong>Foco:</strong> Garantir a qualidade dos dados. <strong>Técnicas:</strong> Pré-processamento, Análise Exploratória de Dados (EDA) e limpeza para aumentar a performance dos modelos de Machine Learning subsequentes.</p>
-                    <a href="https://github.com/Wekoda/Profissao-Cientista-de-Dados-M17-Projeto/blob/main/Profissao_Cientista_de_Dados_M17_Projeto.ipynb" target="_blank" class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg">
-                        Ver Projeto
-                    </a>
-                </div>
+    <div class="cert-acoes"><a class="lnk" href="https://credentials.databricks.com/d71e3e42-fe14-471c-ba00-d3a0e27dea71" target="_blank" rel="noopener"><span data-t data-en="Verify" data-es="Verificar">Verificar</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+  </div>
+</article><article class="cert cert-mini" data-tilt data-inst="databricks" data-rev style="--d:70ms">
+  <div class="cert-arte"><img class="badge-img" src="assets/img/badges/databricks-fundamentals.webp" alt="Badge Databricks Fundamentals" loading="lazy" width="560" height="600"><span class="cert-brilho" aria-hidden="true"></span></div>
+  <div class="cert-info">
+    <p class="mono cert-meta"><span>Databricks</span><span><span data-t data-en="Nov 2026" data-es="nov 2026">nov 2026</span></span></p>
+    <h3>Databricks Fundamentals</h3>
+    <p class="cert-tipo"><span data-t data-en="Academy Accreditation" data-es="Academy Accreditation">Academy Accreditation</span></p>
+    
+    <div class="cert-acoes"><a class="lnk" href="https://credentials.databricks.com/5a2f0cde-d505-464d-919e-d25f3d742f64" target="_blank" rel="noopener"><span data-t data-en="Verify" data-es="Verificar">Verificar</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+  </div>
+</article><article class="cert cert-mini" data-tilt data-inst="usp" data-rev style="--d:140ms">
+  <div class="cert-arte"><div class="selo" aria-hidden="true">
+  <svg viewBox="0 0 200 200"><defs><path id="c-usp-estatistica" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+  <circle cx="100" cy="100" r="96" class="selo-aro"/><circle cx="100" cy="100" r="62" class="selo-in"/>
+  <text class="selo-roda"><textPath href="#c-usp-estatistica">USP · ICMC · nov–dez 2025 · USP · ICMC · nov–dez 2025 ·</textPath></text>
+  </svg>
+  <span class="selo-a">USP</span><span class="selo-b mono">ICMC</span>
+</div><span class="cert-brilho" aria-hidden="true"></span></div>
+  <div class="cert-info">
+    <p class="mono cert-meta"><span>USP · ICMC</span><span><span data-t data-en="Nov–Dec 2025" data-es="nov–dic 2025">nov–dez 2025</span></span></p>
+    <h3>Probabilidade e Estatística para Ciência de Dados</h3>
+    <p class="cert-tipo"><span data-t data-en="University extension · 30 h" data-es="Extensión universitaria · 30 h">Extensão universitária · 30 h</span></p>
+    
+    <div class="cert-acoes"><button type="button" class="lnk" data-abrir="assets/img/badges/usp-certificado.webp" data-alt="Probabilidade e Estatística para Ciência de Dados"><span data-t data-en="View certificate" data-es="Ver certificado">Ver certificado</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  </div>
+</article><article class="cert cert-mini" data-tilt data-inst="ebac" data-rev style="--d:210ms">
+  <div class="cert-arte"><div class="selo" aria-hidden="true">
+  <svg viewBox="0 0 200 200"><defs><path id="c-ebac-cientista" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+  <circle cx="100" cy="100" r="96" class="selo-aro"/><circle cx="100" cy="100" r="62" class="selo-in"/>
+  <text class="selo-roda"><textPath href="#c-ebac-cientista">EBAC · set 2024 – nov 2025 · EBAC · set 2024 – nov 2025 ·</textPath></text>
+  </svg>
+  <span class="selo-a">EBAC</span><span class="selo-b mono">43</span>
+</div><span class="cert-brilho" aria-hidden="true"></span></div>
+  <div class="cert-info">
+    <p class="mono cert-meta"><span>EBAC</span><span><span data-t data-en="Sep 2024 – Nov 2025" data-es="sep 2024 – nov 2025">set 2024 – nov 2025</span></span></p>
+    <h3>Profissão: Cientista de Dados</h3>
+    <p class="cert-tipo"><span data-t data-en="43 modules · 10 months" data-es="43 módulos · 10 meses">43 módulos · 10 meses</span></p>
+    <span class="tag tag-acc"><span data-t data-en="Core program" data-es="Formación principal">Formação principal</span></span>
+    <div class="cert-acoes"><button type="button" class="lnk" data-abrir="assets/img/badges/ebac-certificado.webp" data-alt="Profissão: Cientista de Dados"><span data-t data-en="View certificate" data-es="Ver certificado">Ver certificado</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  </div>
+</article></div>
+</section>
 
-                <div class="card card-analysis rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">🔍 Análise Bivariada de Churn</h2>
-                    <p class="mb-4 text-gray-700"><strong>Objetivo:</strong> Identificar as principais causas da evasão de clientes. <strong>Insight:</strong> Exploração gráfica de duas variáveis para encontrar padrões e correlações que levam ao <strong>churn</strong>.</p>
-                    <a href="https://github.com/Wekoda/Analise_bivariada/blob/main/Profissao_Cientista_de_Dados_M15_Pratique_(1).ipynb" target="_blank" class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg">
-                        Ver Projeto
-                    </a>
-                </div>
+<section class="galeria" data-galeria>
+  <div class="galeria-fixo">
+    <div class="sec-cab galeria-cab">
+      <div><p class="mono kicker"><span data-t data-en="Projects" data-es="Proyectos">Projetos</span></p><h2 class="sec-t"><span data-t data-en="Selected work" data-es="Trabajos seleccionados">Trabalhos selecionados</span></h2></div>
+      <div class="galeria-prog mono"><span data-gal-n>01</span> / 07<i><b data-gal-barra></b></i></div>
+    </div>
+    <div class="galeria-trilho" data-trilho><a class="slide slide-web" href="https://wekoda.github.io/isabella-marcondes/" target="_blank" rel="noopener">
+  <div class="slide-arte"><div class="tela " style="--cor:#F4A6AB">
+  <div class="tela-barra" aria-hidden="true"><i></i><i></i><i></i><span class="mono">wekoda.github.io/isabella-marcondes</span></div>
+  <img src="assets/img/projetos/isabella-home.webp" alt="Tela do projeto Isabella Marcondes" loading="lazy" width="1440" height="900">
+</div></div>
+  <div class="slide-info"><span class="mono">01 · <span data-t data-en="Websites" data-es="Sitios">Sites</span></span><h3>Isabella Marcondes</h3><span class="slide-seta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+</a><a class="slide slide-web" href="https://wekoda.github.io/poiema/" target="_blank" rel="noopener">
+  <div class="slide-arte"><div class="tela " style="--cor:#E3EE7A">
+  <div class="tela-barra" aria-hidden="true"><i></i><i></i><i></i><span class="mono">wekoda.github.io/poiema</span></div>
+  <img src="assets/img/projetos/poiema-home.webp" alt="Tela do projeto Igreja Poiema" loading="lazy" width="1440" height="900">
+</div></div>
+  <div class="slide-info"><span class="mono">02 · <span data-t data-en="Websites" data-es="Sitios">Sites</span></span><h3>Igreja Poiema</h3><span class="slide-seta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+</a><a class="slide slide-web" href="https://github.com/Wekoda/wekoda-learning-lab" target="_blank" rel="noopener">
+  <div class="slide-arte"><div class="tela " style="--cor:#8EA2FF">
+  <div class="tela-barra" aria-hidden="true"><i></i><i></i><i></i><span class="mono">github.com/Wekoda/wekoda-learning-lab</span></div>
+  <img src="assets/img/projetos/lab-painel.webp" alt="Tela do projeto Wekoda Learning Lab" loading="lazy" width="1440" height="900">
+</div></div>
+  <div class="slide-info"><span class="mono">03 · <span data-t data-en="Apps" data-es="Apps">Apps</span></span><h3>Wekoda Learning Lab</h3><span class="slide-seta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+</a><a class="slide" href="https://github.com/Wekoda/Semantix-EarthquakeTsunami-prediction" target="_blank" rel="noopener">
+  <div class="slide-arte"><div class="grafico"><img src="assets/img/graficos/tsunami.webp" alt="Gráfico do projeto Terremotos e tsunamis" loading="lazy"></div><span class="metr"><span class="mono">AUC</span><strong>0,97</strong></span></div>
+  <div class="slide-info"><span class="mono">04 · <span data-t data-en="Machine Learning" data-es="Machine Learning">Machine Learning</span></span><h3><span data-t data-en="Earthquakes and tsunamis" data-es="Terremotos y tsunamis">Terremotos e tsunamis</span></h3><span class="slide-seta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+</a><a class="slide" href="https://github.com/Wekoda/bank-43-" target="_blank" rel="noopener">
+  <div class="slide-arte"><div class="grafico"><img src="assets/img/graficos/fraude.webp" alt="Gráfico do projeto Fraude em cartão" loading="lazy"></div><span class="metr"><span class="mono">Recall</span><strong>92,9%</strong></span></div>
+  <div class="slide-info"><span class="mono">05 · <span data-t data-en="Machine Learning" data-es="Machine Learning">Machine Learning</span></span><h3><span data-t data-en="Card fraud" data-es="Fraude con tarjeta">Fraude em cartão</span></h3><span class="slide-seta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+</a><a class="slide" href="https://github.com/Wekoda/PowerBI" target="_blank" rel="noopener">
+  <div class="slide-arte"><div class="grafico"><img src="assets/img/graficos/pbi-vendas.webp" alt="Gráfico do projeto Dashboards Power BI" loading="lazy"></div></div>
+  <div class="slide-info"><span class="mono">06 · <span data-t data-en="Power BI" data-es="Power BI">Power BI</span></span><h3><span data-t data-en="Power BI dashboards" data-es="Dashboards Power BI">Dashboards Power BI</span></h3><span class="slide-seta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+</a><a class="slide slide-fim" href="projetos.html"><span class="mono">+25</span><strong><span data-t data-en="All projects" data-es="Todos los proyectos">Todos os projetos</span></strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+  </div>
+</section>
 
-                <div class="card card-analysis rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">🛠️ Feature Engineering e Pré-processamento</h2>
-                    <p class="mb-4 text-gray-700"><strong>Foco:</strong> Melhorar o poder preditivo. <strong>Técnicas:</strong> Limpeza de dados, tratamento de valores faltantes e criação de novas variáveis (Feature Engineering) para enriquecer o <strong>dataset</strong> para ML.</p>
-                    <a href="https://github.com/Wekoda/ex-ciencia-de-dados-2/blob/main/Profissao_Cientista_de_Dados_M14_Pratique_" target="_blank" class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg">
-                        Ver Projeto
-                    </a>
-                </div>
+<section class="ferramentas" aria-label="Ferramentas">
+  <p class="mono kicker"><span data-t data-en="Toolbox" data-es="Herramientas">Ferramentas</span></p>
+  <div class="marquee"><div class="marquee-in"><span>Python</span><span>SQL</span><span>Power BI</span><span>DAX</span><span>Databricks</span><span>Pandas</span><span>Scikit-learn</span><span>XGBoost</span><span>Dataiku</span><span>Knime</span><span>Power Automate</span><span>Excel</span><span>Looker Studio</span><span>R</span><span>Google Cloud</span><span>AWS</span><span>Git</span><span>HTML/CSS/JS</span><span>Next.js</span><span>Python</span><span>SQL</span><span>Power BI</span><span>DAX</span><span>Databricks</span><span>Pandas</span><span>Scikit-learn</span><span>XGBoost</span><span>Dataiku</span><span>Knime</span><span>Power Automate</span><span>Excel</span><span>Looker Studio</span><span>R</span><span>Google Cloud</span><span>AWS</span><span>Git</span><span>HTML/CSS/JS</span><span>Next.js</span></div></div>
+  <div class="marquee marquee-inv" aria-hidden="true"><div class="marquee-in"><span>Python</span><span>SQL</span><span>Power BI</span><span>DAX</span><span>Databricks</span><span>Pandas</span><span>Scikit-learn</span><span>XGBoost</span><span>Dataiku</span><span>Knime</span><span>Power Automate</span><span>Excel</span><span>Looker Studio</span><span>R</span><span>Google Cloud</span><span>AWS</span><span>Git</span><span>HTML/CSS/JS</span><span>Next.js</span><span>Python</span><span>SQL</span><span>Power BI</span><span>DAX</span><span>Databricks</span><span>Pandas</span><span>Scikit-learn</span><span>XGBoost</span><span>Dataiku</span><span>Knime</span><span>Power Automate</span><span>Excel</span><span>Looker Studio</span><span>R</span><span>Google Cloud</span><span>AWS</span><span>Git</span><span>HTML/CSS/JS</span><span>Next.js</span></div></div>
+</section>
 
-                <div class="card card-analysis rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">🏠 Modelo Preditivo do Setor Imobiliário</h2>
-                    <p class="mb-4 text-gray-700"><strong>Problema:</strong> Previsão de preços de imóveis. <strong>Técnicas:</strong> Modelagem de <strong>Regressão Linear</strong> (Simples e Múltipla) para estimar valores e extrair <strong>insights</strong> sobre os fatores que mais influenciam o preço.</p>
-                    <a href="https://github.com/Wekoda/regressao-simples-e-multipla/blob/main/Profissao_Cientista_de_Dados_M18_Pratique.ipynb" target="_blank" class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg">
-                        Ver Projeto
-                    </a>
-                </div>
-
-                <div class="card card-analysis rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">📈 Teste de Hipótese para Análise de Dados</h2>
-                    <p class="mb-4 text-gray-700"><strong>Objetivo:</strong> Validar a eficácia de novas estratégias. <strong>Técnicas:</strong> Implementação de um <strong>Teste Z unilateral</strong> para comparar o desempenho de dois grupos, permitindo decisões estatisticamente sólidas.</p>
-                    <a href="https://github.com/Wekoda/Teste_unilateral/blob/main/Profissao_Cientista_de_Dados_M19_Pratique%20(2).ipynb" target="_blank" class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg">
-                        Ver Projeto
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="section-bg-ml">
-        <div class="max-w-5xl mx-auto p-8">
-            <h2 class="text-3xl font-bold text-purple-800 mb-6 text-center">🤖 Modelos de Machine Learning</h2>
-            
-            <div class="grid md:grid-cols-2 gap-6">
-
-                <div class="card card-featured md:col-span-2 rounded-2xl shadow-lg p-8 hover:shadow-2xl transition">
-                    <h2 class="text-2xl font-bold text-yellow-300 mb-2">🌊 <strong>PROJETO DESTAQUE:</strong> Previsão de Terremotos e Tsunamis (Semantix)</h2>
-                    <p class="mb-4 text-white text-lg"><strong>Desafio:</strong> Previsão de desastres naturais de alta complexidade. <strong>Técnica:</strong> Análise preditiva avançada utilizando dados sismológicos para prever magnitudes e mitigar riscos catastróficos. Projeto desenvolvido no contexto do desafio Semantix.</p>
-                    <a href="https://github.com/Wekoda/Semantix-EarthquakeTsunami-prediction" target="_blank"
-                        class="bg-yellow-400 hover:bg-yellow-500 inline-flex items-center text-gray-900 px-6 py-3 rounded-lg font-bold text-lg hover:scale-105 transition">
-                        Ver Projeto no GitHub
-                    </a>
-                </div>
-
-                <div class="card card-ml rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">💳 Detecção de Fraudes em Cartão de Crédito</h2>
-                    <p class="mb-4 text-gray-700"><strong>Problema:</strong> Identificar transações fraudulentas em tempo real. <strong>Técnica:</strong> Modelagem preditiva para classificação de risco (Fraude vs. Legítimo) em dados desbalanceados, visando redução de prejuízos financeiros.</p>
-                    <a href="https://github.com/Wekoda/bank-43-" target="_blank"
-                        class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg hover:scale-105 transition">
-                        Ver Projeto
-                    </a>
-                </div>
-
-                <div class="card card-ml rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">🏥 Otimização Hospitalar (Regressão Logística)</h2>
-                    <p class="mb-4 text-gray-700"><strong>Desafio:</strong> Prever internações para otimizar leitos. <strong>Solução:</strong> Modelo estatístico para melhor gestão operacional e redução de tempo de espera.</p>
-                    <a href="https://github.com/Wekoda/Projeto-hospitalar" target="_blank"
-                        class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg hover:scale-105 transition">
-                        Ver Projeto
-                    </a>
-                </div>
-
-                <div class="card card-ml rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">🚗 Classificação de Compra (SVM)</h2>
-                    <p class="mb-4 text-gray-700"><strong>Objetivo:</strong> Prever a decisão de compra de carros. <strong>Técnica:</strong> Support Vector Machine (SVM) para criar fronteiras de decisão precisas.</p>
-                    <a href="https://github.com/Wekoda/SVM-Model-car-purchase" target="_blank"
-                        class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg hover:scale-105 transition">
-                        Ver Projeto
-                    </a>
-                </div>
-
-                <div class="card card-ml rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">📢 Análise de Campanhas de Marketing</h2>
-                    <p class="mb-4 text-gray-700"><strong>Foco:</strong> Maximizar o ROI. <strong>Insight:</strong> Análise detalhada de performance de campanhas para identificar segmentos rentáveis.</p>
-                    <a href="https://github.com/Wekoda/marketing-campaign" target="_blank"
-                        class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg hover:scale-105 transition">
-                        Ver Projeto
-                    </a>
-                </div>
-
-                <div class="card card-ml rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">🚘 Comportamento de Compra Veicular</h2>
-                    <p class="mb-4 text-gray-700"><strong>Problema:</strong> Entender fatores determinantes na aquisição. <strong>Técnica:</strong> Análise Exploratória (EDA) e modelagem de padrões de consumo.</p>
-                    <a href="https://github.com/Wekoda/Purchase-cars" target="_blank"
-                        class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg hover:scale-105 transition">
-                        Ver Projeto
-                    </a>
-                </div>
-
-                <div class="card card-ml rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">💰 Previsão de Score de Crédito</h2>
-                    <p class="mb-4 text-gray-700"><strong>Problema:</strong> Prever capacidade de pagamento. <strong>Técnica:</strong> Classificação Naive Bayes para estimar risco de crédito.</p>
-                    <a href="https://github.com/Wekoda/Credit-score-Naive-Bayes/blob/main/Profissao_Cientista_de-Dados_M20_Pratique.ipynb" target="_blank"
-                        class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg hover:scale-105 transition">
-                        Ver Projeto
-                    </a>
-                </div>
-
-                <div class="card card-ml rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">🌳 Classificação com Árvore de Decisão</h2>
-                    <p class="mb-4 text-gray-700"><strong>Objetivo:</strong> Segmentar clientes de forma interpretável. <strong>Técnicas:</strong> Modelo "White Box" para entender regras de negócio.</p>
-                    <a href="https://github.com/Wekoda/Tree-decision/blob/main/Profissao_Cientista_de_Dados_M21_Pratique.ipynb" target="_blank"
-                        class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg hover:scale-105 transition">
-                        Ver Projeto
-                    </a>
-                </div>
-
-                <div class="card card-ml rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">🔄 Validação Cruzada (K-Folds)</h2>
-                    <p class="mb-4 text-gray-700"><strong>Conceito:</strong> Garantir robustez do modelo. <strong>Aplicação:</strong> Cross-Validation para evitar overfitting e garantir generalização.</p>
-                    <a href="https://github.com/Wekoda/K-folds" target="_blank"
-                        class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg hover:scale-105 transition">
-                        Ver Projeto
-                    </a>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <section class="section-bg-sql">
-        <div class="max-w-5xl mx-auto p-8">
-            <h2 class="text-3xl font-bold text-purple-800 mb-6 text-center">🗄️ Projetos em SQL</h2>
-            <div class="grid md:grid-cols-2 gap-6">
-                <div class="card card-sql rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">🔍 Consultas Avançadas e Join</h2>
-                    <p class="mb-4 text-gray-700"><strong>Foco:</strong> Manipulação de banco de dados. <strong>Técnica:</strong> Uso de Joins, Subqueries e CTEs para extração de relatórios complexos.</p>
-                    <a href="https://github.com/Wekoda" target="_blank" class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg">
-                        Ver Repositório
-                    </a>
-                </div>
-                <div class="card card-sql rounded-2xl shadow-lg p-6 hover:shadow-2xl transition">
-                    <h2 class="text-xl font-semibold text-purple-800 mb-2">🏬 Modelagem de Dados (E-commerce)</h2>
-                    <p class="mb-4 text-gray-700"><strong>Objetivo:</strong> Estruturar dados de vendas. <strong>Técnica:</strong> Criação de esquemas relacionais e normalização de tabelas.</p>
-                    <a href="https://github.com/Wekoda" target="_blank" class="btn-purple inline-flex items-center text-white px-4 py-2 rounded-lg">
-                        Ver Repositório
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <footer class="bg-purple-900 text-white text-center p-6 mt-auto">
-        <p>&copy; 2025 Paulo Machado. Desenvolvido com Tailwind CSS.</p>
-    </footer>
+<section class="cta">
+  <h2 class="cta-t" data-split><span data-t data-en="Shall we talk data?" data-es="¿Hablamos de datos?">Vamos conversar sobre dados?</span></h2>
+  <div class="botoes" data-rev>
+    <a class="btn btn-acc btn-g" href="contato.html"><span data-t data-en="Get in touch" data-es="Hablemos">Falar comigo</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a class="btn btn-g" href="https://www.linkedin.com/in/paulo-machado-data/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.64-1.6-2.64-1.61 0-1.86 1.26-1.86 2.56v4.91h-4v-11Z"/></svg> LinkedIn</a>
+  </div>
+</section>
 
 </main>
 
-<script>
-    // Lógica do botão de tema (Dark/Light Mode)
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const body = document.body;
-    
-    // Verifica preferência salva ou do sistema
-    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        body.classList.add('dark');
-    }
-
-    themeToggleBtn.addEventListener('click', () => {
-        body.classList.toggle('dark');
-        if (body.classList.contains('dark')) {
-            localStorage.setItem('theme', 'dark');
-        } else {
-            localStorage.setItem('theme', 'light');
-        }
-    });
-</script>
-
+<footer class="rodape">
+  <div class="rodape-linha">
+    <span class="mono">© 2026 Paulo Machado</span>
+    <span class="mono"><span data-t data-en="Handmade, no template." data-es="Hecho a mano, sin plantilla.">Feito à mão, sem template.</span></span>
+    <div class="rodape-redes">
+      <a href="https://www.linkedin.com/in/paulo-machado-data/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.64-1.6-2.64-1.61 0-1.86 1.26-1.86 2.56v4.91h-4v-11Z"/></svg></a>
+      <a href="https://github.com/Wekoda" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.04 1.53 1.04.9 1.53 2.36 1.09 2.93.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+      <a href="mailto:paulomachado.ofc@gmail.com" aria-label="E-mail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></a>
+    </div>
+    <a href="#topo" class="mono rodape-topo" data-topo-link><span data-t data-en="Back to top" data-es="Volver arriba">Voltar ao topo</span> ↑</a>
+  </div>
+</footer>
+<script src="assets/js/site.js?v=2" defer></script>
 </body>
 </html>
