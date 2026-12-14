@@ -8,7 +8,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from data import (CERTS, FERRAMENTAS, FRENTES, IDIOMAS, NUMEROS, PROJETOS,  # noqa: E402
+from data import (CERTS, EXPERIENCIA, FERRAMENTAS, FRENTES, IDIOMAS, NUMEROS, PROJETOS,  # noqa: E402
                   SITE, TIPOS, TRAJETORIA, UI)
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -284,6 +284,12 @@ def p_inicio():
 
     ferr = "".join(f"<span>{esc(f)}</span>" for f in FERRAMENTAS)
 
+    X = EXPERIENCIA
+    x_itens = "".join(f"<li>{t(i)}</li>" for i in X["itens"])
+    x_stack = "".join(f"<li>{t(s)}</li>" for s in X["stack"])
+    x_caso = "".join(f"""<div class="caso-p" data-rev style="--d:{i * 90}ms"><p class="mono caso-r"><b>0{i + 1}</b>{t(r)}</p><p>{t(txt)}</p></div>"""
+                     for i, (r, txt) in enumerate(X["caso"]))
+
     corpo = f"""
 <section class="hero" data-hero>
   <canvas class="hero-canvas" data-dispersao aria-hidden="true"></canvas>
@@ -308,6 +314,30 @@ def p_inicio():
 </section>
 
 <section class="numeros" id="numeros">{nums}</section>
+
+<section class="sec exp" id="experiencia">
+  <div class="sec-cab">
+    <div><p class="mono kicker" data-rev>{t(X["kicker"])}</p><h2 class="sec-t" data-split>{t(X["titulo"])}</h2></div>
+    <div class="exp-links" data-rev>
+      <a class="lnk" href="trajetoria.html">{u("nav_trajetoria")} {ICON["seta"]}</a>
+      <a class="btn" href="{esc(SITE['cv'])}" download>{ICON["doc"]} {u("baixar_cv")}</a>
+    </div>
+  </div>
+  <div class="exp-grade">
+    <div class="exp-papel" data-rev>
+      <p class="exp-cargo"><strong>{t(X["cargo"])}</strong><span class="mono">{esc(X["quando"])}</span></p>
+      <p class="exp-resumo">{t(X["resumo"])}</p>
+      <ul class="exp-itens">{x_itens}</ul>
+      <ul class="stack">{x_stack}</ul>
+    </div>
+    <article class="caso" data-rev style="--d:120ms">
+      <p class="mono kicker">{t(X["caso_k"])}</p>
+      <h3 class="caso-t">{t(X["caso_t"])}</h3>
+      <div class="caso-passos">{x_caso}</div>
+      <p class="mono caso-nota">{t(X["nota"])}</p>
+    </article>
+  </div>
+</section>
 
 <section class="versatil" data-versatil>
   <div class="versatil-fixo">
